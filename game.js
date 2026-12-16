@@ -56,12 +56,42 @@
   // Κατασκευή 3D Κόσμου
   const world = window.BibleWorld3D.build(scene);
 
-  // ---- Έλεγχος Κάμερας & Κίνησης ----
+  // ---- Έλεγχος Κάμερας & Κίνησης (Υποστήριξη PC, Touch, Smart TV & Τηλεχειριστηρίου!) ----
   let yaw = 0;   // 0 = κοιτάει προς -Z
   let pitch = 0;
-  let targetPos = null; // για ομαλή μετάβαση σε δωμάτιο
+  let targetPos = null; // για ομαλή μετάβαση ή βήμα τηλεχειριστηρίου
+  let targetYaw = null; // για ομαλή στροφή 30° με κλικ τηλεχειριστηρίου
+  let autoWalk = false; // συνεχές αυτόματο περπάτημα (ιδανικό για projector χωρίς ποντίκι)
   const keys = {};
   const padState = { fwd: false, back: false, left: false, right: false };
+
+  function setAutoWalk(enabled) {
+    autoWalk = enabled;
+    const autoBtn = document.getElementById('pad-auto');
+    if (autoBtn) {
+      autoBtn.classList.toggle('auto-active', autoWalk);
+      autoBtn.textContent = autoWalk ? '⏹️' : '🚶';
+    }
+  }
+
+  function stepMove(dir) {
+    // Κάθε κλικ (π.χ. OK σε τηλεχειριστήριο TV) προχωρά ομαλά 2.6m μπροστά ή πίσω!
+    setAutoWalk(false);
+    const activeYaw = targetYaw !== null ? targetYaw : yaw;
+    const basePos = targetPos ? targetPos.clone() : camera.position.clone();
+    const stepVec = new THREE.Vector3(-Math.sin(activeYaw), 0, -Math.cos(activeYaw));
+    basePos.addScaledVector(stepVec, dir * 2.6);
+    world.clampPlayerPosition(basePos);
+    targetPos = basePos;
+    audio.playStep();
+  }
+
+  function stepTurn(dir) {
+    // Κάθε κλικ (π.χ. OK σε τηλεχειριστήριο TV) στρίβει ομαλά 30° αριστερά ή δεξιά!
+    const baseYaw = targetYaw !== null ? targetYaw : yaw;
+    targetYaw = baseYaw + dir * (Math.PI / 6);
+    audio.playClick();
+  }
 
   let isDragging = false;
   let dragMoved = false;
@@ -173,7 +203,9 @@
           return;
         }
         audio.playClick();
+        setAutoWalk(false);
         targetPos = new THREE.Vector3(0, 1.72, r.spawnZ);
+        targetYaw = null;
         yaw = 0;
         pitch = 0;
       };
@@ -209,6 +241,9 @@
   const modalContent = document.getElementById('modal-content');
 
   function openModal(html) {
+    setAutoWalk(false);
+    targetPos = null;
+    targetYaw = null;
     modalContent.innerHTML = `<button class="modal-close" id="modal-close-btn" title="Κλείσιμο">✕</button>` + html;
     modalOverlay.classList.remove('hidden');
     state.modalOpen = true;
@@ -835,17 +870,61 @@
     }
   }
 
-  // ---- Input Listeners (Keyboard + Mouse Drag + Touch Pad) ----
+  // ---- Input Listeners (Keyboard + Smart TV Remote D-Pad + Mouse Drag + Touch Pad) ----
+  function resolveDirectionKey(e) {
+    const code = e.code || '';
+    const key = e.key || '';
+    const kc = e.keyCode || e.which || 0;
+    if (code === 'ArrowUp' || code === 'KeyW' || key === 'ArrowUp' || key === 'Up' || key === 'w' || key === 'W' || kc === 38) return 'up';
+    if (code === 'ArrowDown' || code === 'KeyS' || key === 'ArrowDown' || key === 'Down' || key === 's' || key === 'S' || kc === 40) return 'down';
+    if (code === 'ArrowLeft' || code === 'KeyA' || key === 'ArrowLeft' || key === 'Left' || key === 'a' || key === 'A' || kc === 37) return 'left';
+    if (code === 'ArrowRight' || code === 'KeyD' || key === 'ArrowRight' || key === 'Right' || key === 'd' || key === 'D' || kc === 39) return 'right';
+    return null;
+  }
+
+  function isBackKey(e) {
+    const key = e.key || '';
+    const kc = e.keyCode || e.which || 0;
+    return key === 'Escape' || key === 'Backspace' || key === 'GoBack' || key === 'BrowserBack' || kc === 27 || kc === 461 || kc === 10009;
+  }
+
   window.addEventListener('keydown', e => {
     if (state.modalOpen) {
-      if (e.key === 'Escape') closeModal();
+      if (isBackKey(e)) {
+        e.preventDefault();
+        closeModal();
+      }
       return;
     }
-    keys[e.code] = true;
-    targetPos = null;
+    if (!state.started) return;
+
+    const dir = resolveDirectionKey(e);
+    if (!dir) return;
+
+    // Αν είναι εστιασμένο κάποιο κουμπί HUD (π.χ. πλοήγηση με D-pad τηλεχειριστηρίου), μόνο αν ΔΕΝ είναι κουμπί μενού κινούμε την κάμερα
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    const isPadButton = document.activeElement && document.activeElement.classList.contains('pad-btn');
+    if (activeTag === 'BUTTON' && !isPadButton) return;
+
+    e.preventDefault();
+    keys[dir] = true;
+    setAutoWalk(false);
+
+    // Εγγύηση κίνησης ακόμα κι αν το τηλεχειριστήριο TV στέλνει στιγμιαίο tap (χωρίς hold)!
+    if (!e.repeat) {
+      if (dir === 'up') stepMove(1);
+      else if (dir === 'down') stepMove(-1);
+      else if (dir === 'left') stepTurn(1);
+      else if (dir === 'right') stepTurn(-1);
+    } else {
+      targetPos = null;
+      targetYaw = null;
+    }
   });
+
   window.addEventListener('keyup', e => {
-    keys[e.code] = false;
+    const dir = resolveDirectionKey(e);
+    if (dir) keys[dir] = false;
   });
 
   renderer.domElement.addEventListener('pointerdown', e => {
@@ -855,6 +934,7 @@
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
     targetPos = null;
+    targetYaw = null;
   });
 
   window.addEventListener('pointermove', e => {
@@ -873,27 +953,98 @@
     }
   });
 
+  let lastPointerInteractAt = 0;
   window.addEventListener('pointerup', () => {
     if (isDragging && !dragMoved && !state.modalOpen && hoveredInteractive) {
+      lastPointerInteractAt = Date.now();
       handleInteract(hoveredInteractive);
     }
     isDragging = false;
   });
 
-  // On-screen Classroom Walk Pad bindings
-  function bindPad(id, prop) {
+  // Εφεδρικός click listener στον 3D καμβά για Smart TV browsers που στέλνουν μόνο 'click' (χωρίς pointerdown/up)
+  renderer.domElement.addEventListener('click', e => {
+    if (state.modalOpen || !state.started) return;
+    if (Date.now() - lastPointerInteractAt < 250) return;
+    mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hits = raycaster.intersectObjects(world.interactables, false);
+    if (hits.length > 0 && hits[0].distance < 16) {
+      handleInteract(hits[0].object.userData.interactive);
+    }
+  });
+
+  // On-screen Classroom Walk Pad bindings:
+  // Υποστηρίζει ΤΑΥΤΟΧΡΟΝΑ παρατεταμένο κράτημα (ποντίκι/αφή) ΚΑΙ απλό κλικ (τηλεχειριστήριο Smart TV / Projector)!
+  function bindPad(id, prop, onSingleClick) {
     const el = document.getElementById(id);
-    const on = (e) => { e.preventDefault(); padState[prop] = true; targetPos = null; };
-    const off = () => { padState[prop] = false; };
-    el.addEventListener('pointerdown', on);
-    el.addEventListener('pointerup', off);
-    el.addEventListener('pointerleave', off);
-    el.addEventListener('pointercancel', off);
+    if (!el) return;
+    let downAt = 0;
+    let heldLong = false;
+    let holdTimer = null;
+
+    const startHold = (e) => {
+      if (e.type === 'touchstart') e.preventDefault();
+      downAt = Date.now();
+      heldLong = false;
+      clearTimeout(holdTimer);
+      // Αν κρατηθεί > 160ms, περνάει σε συνεχή κίνηση (ποντίκι / touchscreen)
+      holdTimer = setTimeout(() => {
+        heldLong = true;
+        padState[prop] = true;
+        targetPos = null;
+        targetYaw = null;
+        setAutoWalk(false);
+      }, 160);
+    };
+
+    const endHold = () => {
+      clearTimeout(holdTimer);
+      padState[prop] = false;
+    };
+
+    el.addEventListener('pointerdown', startHold);
+    el.addEventListener('pointerup', endHold);
+    el.addEventListener('pointerleave', endHold);
+    el.addEventListener('pointercancel', endHold);
+    el.addEventListener('mousedown', startHold);
+    el.addEventListener('mouseup', endHold);
+    el.addEventListener('touchstart', startHold, { passive: false });
+    el.addEventListener('touchend', endHold);
+
+    // Κλικ με τηλεχειριστήριο TV (OK) ή σύντομο πάτημα -> καθαρό, ομαλό βήμα ή στροφή 30°!
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!state.started || state.modalOpen) return;
+      if (heldLong && Date.now() - downAt > 180) {
+        heldLong = false;
+        return;
+      }
+      onSingleClick();
+    });
   }
-  bindPad('pad-fwd', 'fwd');
-  bindPad('pad-back', 'back');
-  bindPad('pad-left', 'left');
-  bindPad('pad-right', 'right');
+
+  bindPad('pad-fwd', 'fwd', () => stepMove(1));
+  bindPad('pad-back', 'back', () => stepMove(-1));
+  bindPad('pad-left', 'left', () => stepTurn(1));
+  bindPad('pad-right', 'right', () => stepTurn(-1));
+
+  document.getElementById('pad-center').onclick = () => {
+    if (!state.started) return;
+    audio.playClick();
+    targetYaw = 0;
+    pitch = 0;
+    showToast('👁️ Η κάμερα ευθυγραμμίστηκε ευθεία μπροστά!', 'info');
+  };
+
+  document.getElementById('pad-auto').onclick = () => {
+    if (!state.started) return;
+    audio.playClick();
+    targetPos = null;
+    setAutoWalk(!autoWalk);
+    showToast(autoWalk ? '🚶 Αυτόματο περπάτημα ενεργό — πατήστε ξανά για παύση!' : '⏹️ Σταμάτησε το αυτόματο περπάτημα.', 'info');
+  };
 
   // HUD Buttons
   document.getElementById('banner-story-btn').onclick = () => openStoryModal(state.currentRoomId);
@@ -958,21 +1109,41 @@
     const elapsed = clock.getElapsedTime();
 
     if (state.started && !state.modalOpen) {
-      // Στροφή με A/D ή Left/Right ή Pad
+      // Στροφή (συνεχής με παρατεταμένο πάτημα Ή ομαλή στροφή 30° από κλικ τηλεχειριστηρίου!)
       const turnSpeed = 1.95;
-      if (keys['ArrowLeft'] || keys['KeyA'] || padState.left) yaw += turnSpeed * dt;
-      if (keys['ArrowRight'] || keys['KeyD'] || padState.right) yaw -= turnSpeed * dt;
+      if (keys['left'] || padState.left) {
+        yaw += turnSpeed * dt;
+        targetYaw = null;
+      } else if (keys['right'] || padState.right) {
+        yaw -= turnSpeed * dt;
+        targetYaw = null;
+      } else if (targetYaw !== null) {
+        const diff = targetYaw - yaw;
+        if (Math.abs(diff) < 0.015) {
+          yaw = targetYaw;
+          targetYaw = null;
+        } else {
+          yaw += diff * Math.min(1, dt * 8.5);
+        }
+      }
 
-      // Μετακίνηση μπρος/πίσω
-      const moveSpeed = 6.2;
+      // Μετακίνηση μπρος/πίσω (συνεχής, autoWalk για projector, ή ομαλό βήμα από κλικ τηλεχειριστηρίου!)
+      const moveSpeed = autoWalk ? 4.2 : 6.2;
       let move = 0;
-      if (keys['ArrowUp'] || keys['KeyW'] || padState.fwd) move += 1;
-      if (keys['ArrowDown'] || keys['KeyS'] || padState.back) move -= 1;
+      if (keys['up'] || padState.fwd || autoWalk) move += 1;
+      if (keys['down'] || padState.back) move -= 1;
 
-      if (move !== 0) {
+      if (move !== 0 && !targetPos) {
+        const prevZ = camera.position.z;
+        const prevX = camera.position.x;
         forwardVec.set(-Math.sin(yaw), 0, -Math.cos(yaw));
         camera.position.addScaledVector(forwardVec, move * moveSpeed * dt);
         world.clampPlayerPosition(camera.position);
+
+        // Αν το αυτόματο περπάτημα φτάσει σε κλειστή πόρτα/τοίχο, σταματά ευγενικά
+        if (autoWalk && Math.hypot(camera.position.x - prevX, camera.position.z - prevZ) < 0.005) {
+          setAutoWalk(false);
+        }
 
         // Απαλός ρυθμός βημάτων
         stepAccumulator += dt * Math.abs(move);
@@ -981,8 +1152,8 @@
           audio.playStep();
         }
       } else if (targetPos) {
-        camera.position.lerp(targetPos, Math.min(1, dt * 4.5));
-        if (camera.position.distanceTo(targetPos) < 0.08) {
+        camera.position.lerp(targetPos, Math.min(1, dt * 6.5));
+        if (camera.position.distanceTo(targetPos) < 0.06) {
           camera.position.copy(targetPos);
           targetPos = null;
         }
