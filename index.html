@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Το Ταξίδι της Γραφής — 3D Escape Τάξης</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Hover Tooltip για 3D διαδραστικά αντικείμενα -->
+  <div id="hover-tooltip" class="hidden"></div>
+
+  <!-- Toast ειδοποιήσεων -->
+  <div id="toast"></div>
+
+  <!-- Top Classroom HUD -->
+  <div id="hud-top">
+    <!-- Αριστερά: Χρονόμετρο & 4 Σφραγίδες -->
+    <div class="hud-group">
+      <div class="hud-pill" title="Χρονόμετρο Τάξης">
+        <span>⏱️</span>
+        <span id="timer-display">25:00</span>
+        <button class="mini-btn" id="pause-btn" title="Παύση / Συνέχεια">⏸️</button>
+      </div>
+      <div class="hud-pill" title="Οι 4 Χρυσές Σφραγίδες">
+        <div class="seal-slot" title="1. Ελπίδα (Κιβωτός Νώε)">🌈</div>
+        <div class="seal-slot" title="2. Θάρρος (Ο Μικρός Δαβίδ)">⭐</div>
+        <div class="seal-slot" title="3. Πίστη (Τρικυμία στη Γαλιλαία)">⚓</div>
+        <div class="seal-slot" title="4. Αγάπη (Καλός Σαμαρείτης)">💛</div>
+      </div>
+    </div>
+
+    <!-- Κέντρο: Πάντα ορατή Βιβλική Αναφορά & Ατμόσφαιρα Δωματίου -->
+    <div id="story-banner">
+      <div class="story-meta-row">
+        <span class="testament-badge" id="banner-testament">Αφετηρία Αποστολής</span>
+        <span class="sound-badge" id="banner-sound">🎵 Αίθουσα Χάρτη · Μυστηριώδης Άρπα</span>
+      </div>
+      <div id="banner-title">Η Αίθουσα του Αρχαίου Χάρτη</div>
+      <div id="banner-ref">📜 Παλαιά & Καινή Διαθήκη · Το Μεγάλο Ταξίδι</div>
+      <div id="banner-actions">
+        <button class="mini-btn" id="banner-story-btn">📖 Διαβάστε την Ιστορία</button>
+        <button class="mini-btn" id="banner-puzzle-btn" style="display:none;">🔒 Άνοιγμα Γρίφου</button>
+      </div>
+    </div>
+
+    <!-- Δεξιά: Βοήθεια & Ήχος -->
+    <div class="hud-group">
+      <button class="hud-btn gold" id="hint-btn">💡 Βοήθεια (<span id="hint-count">3</span>)</button>
+      <button class="hud-btn" id="sound-btn">🔊 Ήχος: Ενεργός</button>
+    </div>
+  </div>
+
+  <!-- Bottom Classroom Controls -->
+  <div id="hud-bottom">
+    <div>
+      <div id="move-pad" title="Κίνηση μέσα στους 3D διαδρόμους">
+        <div class="pad-empty"></div>
+        <button class="pad-btn" id="pad-fwd" title="Μπροστά (W / ↑)">↑</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" id="pad-left" title="Στροφή Αριστερά (A / ←)">↺</button>
+        <button class="pad-btn" id="pad-back" title="Πίσω (S / ↓)">↓</button>
+        <button class="pad-btn" id="pad-right" title="Στροφή Δεξιά (D / →)">↻</button>
+      </div>
+      <div class="controls-tip">Βελάκια / WASD + Σύρσιμο ποντικιού · Κλικ στα αντικείμενα</div>
+    </div>
+
+    <div id="room-stepper" title="Γρήγορη μετάβαση σε ξεκλειδωμένα δωμάτια"></div>
+  </div>
+
+  <!-- Welcome / Setup Overlay -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="modal-kicker">3D Συνεργατικό Escape Τάξης · Δημοτικό</div>
+      <h1 class="modal-title">🧭 Το Ταξίδι της Γραφής</h1>
+      <p class="modal-subtitle">
+        Ο Αρχαίος Χάρτης της Αγίας Γραφής έχει χάσει τις <strong>4 χρυσές του σφραγίδες</strong>!
+        Περπατήστε μέσα σε <strong>5 ζωντανά 3D θεματικά δωμάτια</strong> — με δική τους μουσική & ήχους ατμόσφαιρας —
+        από την <strong>Κιβωτό του Νώε</strong> και τον <strong>Δαβίδ</strong> μέχρι τη <strong>Γαλιλαία</strong>, τον <strong>Καλό Σαμαρείτη</strong>
+        και τον <strong>Φωτεινό Κήπο της Ανάστασης</strong>!
+      </p>
+
+      <div class="setup-grid">
+        <div class="setup-box">
+          <h4>🎓 Επίπεδο Τάξης</h4>
+          <div class="opt-row">
+            <button class="opt-chip" data-diff="easy">Α’–Γ’ Δημοτικού<br><small>(Με έξτρα βοήθειες)</small></button>
+            <button class="opt-chip selected" data-diff="normal">Δ’–ΣΤ’ Δημοτικού<br><small>(Κανονικό)</small></button>
+          </div>
+        </div>
+        <div class="setup-box">
+          <h4>⏱️ Διάρκεια Χρονομέτρου</h4>
+          <div class="opt-row">
+            <button class="opt-chip" data-time="20">20 λεπτά</button>
+            <button class="opt-chip selected" data-time="25">25 λεπτά</button>
+            <button class="opt-chip" data-time="30">30 λεπτά</button>
+            <button class="opt-chip" data-time="0">Χωρίς</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="primary-btn" id="start-game-btn" style="font-size:1.22rem; padding:15px 34px;">
+          🚀 Ξεκινάμε το 3D Ταξίδι!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Story / Puzzle / Victory Modal -->
+  <div id="modal-overlay" class="overlay hidden">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+
+  <!-- Three.js (jsdelivr με συγχρονισμένο fallback σε unpkg) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (!window.THREE) {
+      window.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('start-overlay');
+        if (el) {
+          el.innerHTML = '<div class="modal-card"><h2 class="modal-title">⚠️ Απαιτείται σύνδεση στο διαδίκτυο</h2><p class="modal-subtitle">Για να φορτώσει η μηχανή 3D (Three.js), ανοίξτε το παιχνίδι με ενεργή σύνδεση στο ίντερνετ ή ανανεώστε τη σελίδα.</p></div>';
+        }
+      });
+    }
+  </script>
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="rooms.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
