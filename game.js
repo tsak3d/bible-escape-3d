@@ -366,41 +366,45 @@
       openModal(`
         <div class="modal-kicker">Δωμάτιο 1 · Παλαιά Διαθήκη · Γένεση 6–9</div>
         <h2 class="modal-title">🚢 Το Λουκέτο της Κιβωτού του Νώε</h2>
-        <p class="modal-subtitle"><strong>Βήμα 1:</strong> Ταιριάξτε τα 4 στοιχεία της Κιβωτού του Νώε (${matched.size}/4). Μόλις τα ταιριάξετε, ξεκλειδώστε το ψηφιακό λουκέτο!</p>
 
-        <div class="match-grid">
-          <div class="match-col">
-            ${p.pairs.map(item => `
-              <button class="match-item ${matched.has(item.id) ? 'matched' : selectedLeft === item.id ? 'selected' : ''}"
-                      data-left="${item.id}" ${matched.has(item.id) ? 'disabled' : ''}>
-                ${item.left}
-              </button>`).join('')}
+        <div class="wide-two-col">
+          <div class="col-panel">
+            <div style="font-weight:800; color:#fde68a; font-size:0.96rem;">Βήμα 1: Ταιριάξτε τα 4 ζευγάρια της ιστορίας (${matched.size}/4)</div>
+            <div class="match-grid">
+              <div class="match-col">
+                ${p.pairs.map(item => `
+                  <button class="match-item ${matched.has(item.id) ? 'matched' : selectedLeft === item.id ? 'selected' : ''}"
+                          data-left="${item.id}" ${matched.has(item.id) ? 'disabled' : ''}>
+                    ${item.left}
+                  </button>`).join('')}
+              </div>
+              <div class="match-col">
+                ${shuffledRight.map(item => `
+                  <button class="match-item ${matched.has(item.id) ? 'matched' : ''}"
+                          data-right="${item.id}" ${matched.has(item.id) ? 'disabled' : ''}>
+                    ${item.right}
+                  </button>`).join('')}
+              </div>
+            </div>
           </div>
-          <div class="match-col">
-            ${shuffledRight.map(item => `
-              <button class="match-item ${matched.has(item.id) ? 'matched' : ''}"
-                      data-right="${item.id}" ${matched.has(item.id) ? 'disabled' : ''}>
-                ${item.right}
-              </button>`).join('')}
-          </div>
-        </div>
 
-        <div class="padlock-panel" style="opacity:${allMatched ? 1 : 0.45}; pointer-events:${allMatched ? 'auto' : 'none'}">
-          <div style="font-weight:800; color:#fde047; font-size:1.05rem;">🔐 Βήμα 2: Ψηφιακό Λουκέτο (3 Ψηφία)</div>
-          <div style="font-size:0.94rem; color:#cbd5e1; margin-top:4px;">
-            ${p.lockClue}
-            ${state.difficulty === 'easy' ? '<br><span style="color:#86efac;">(Βοήθεια Α’–Γ’: 40 μέρες βροχή + 2 ζώα ανά είδος = 4 - 0 - 2)</span>' : ''}
+          <div class="padlock-panel" style="opacity:${allMatched ? 1 : 0.45}; pointer-events:${allMatched ? 'auto' : 'none'}">
+            <div style="font-weight:800; color:#fde047; font-size:1.02rem;">🔐 Βήμα 2: Ψηφιακό Λουκέτο (3 Ψηφία)</div>
+            <div style="font-size:0.88rem; color:#cbd5e1; margin-top:4px; line-height:1.35;">
+              ${p.lockClue}
+              ${state.difficulty === 'easy' ? '<br><span style="color:#86efac;">(Βοήθεια Α’–Γ’: 40 μέρες βροχή + 2 ζώα = 4 - 0 - 2)</span>' : ''}
+            </div>
+            <div class="digit-row">
+              ${digits.map((d, i) => `
+                <div class="digit-wheel">
+                  <button class="digit-btn" data-up="${i}">▲</button>
+                  <div class="digit-val">${d}</div>
+                  <button class="digit-btn" data-down="${i}">▼</button>
+                </div>`).join('')}
+            </div>
+            <button class="primary-btn" id="noah-unlock">🔓 Ξεκλείδωμα Κιβωτού</button>
+            <div class="feedback-msg" id="noah-fb"></div>
           </div>
-          <div class="digit-row">
-            ${digits.map((d, i) => `
-              <div class="digit-wheel">
-                <button class="digit-btn" data-up="${i}">▲</button>
-                <div class="digit-val">${d}</div>
-                <button class="digit-btn" data-down="${i}">▼</button>
-              </div>`).join('')}
-          </div>
-          <button class="primary-btn" id="noah-unlock">🔓 Ξεκλείδωμα Κιβωτού</button>
-          <div class="feedback-msg" id="noah-fb"></div>
         </div>
       `);
 
@@ -478,37 +482,40 @@
       openModal(`
         <div class="modal-kicker">Δωμάτιο 2 · Παλαιά Διαθήκη · Α’ Βασιλειών 17</div>
         <h2 class="modal-title">🛡️ Η Χάλκινη Ασπίδα του Δαβίδ</h2>
-        <p class="modal-subtitle">
-          Λείοι λίθοι από το ρυάκι: <strong>${state.davidStonesFound}/5</strong> (μπόνους εξερεύνησης!).
-          Απαντήστε σωστά στις 3 ερωτήσεις για να φανερωθεί ο κωδικός της πύλης!
-        </p>
 
-        ${p.questions.map((q, qi) => `
-          <div class="quiz-q">
-            <h4>${qi + 1}. ${q.q}</h4>
-            <div class="quiz-opts">
-              ${q.options.map((opt, oi) => `
-                <button class="quiz-opt ${answered[qi] && oi === q.correct ? 'correct' : ''}"
-                        data-q="${qi}" data-o="${oi}" ${answered[qi] ? 'disabled' : ''}>
-                  ${opt}
-                </button>`).join('')}
+        <div class="wide-two-col david-cols">
+          <div class="col-panel" style="gap:0;">
+            ${p.questions.map((q, qi) => `
+              <div class="quiz-q">
+                <h4>${qi + 1}. ${q.q} ${answered[qi] ? `<span style="color:#4ade80;">✓ Ψηφίο: ${q.digitRevealed}</span>` : ''}</h4>
+                <div class="quiz-opts horizontal-opts">
+                  ${q.options.map((opt, oi) => `
+                    <button class="quiz-opt ${answered[qi] && oi === q.correct ? 'correct' : ''}"
+                            data-q="${qi}" data-o="${oi}" ${answered[qi] ? 'disabled' : ''}>
+                      ${opt}
+                    </button>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="padlock-panel" style="opacity:${allAnswered ? 1 : 0.55};">
+            <div style="font-size:0.86rem; color:#fde68a; margin-bottom:6px;">🪨 Λείοι λίθοι από το ρυάκι: <strong>${state.davidStonesFound}/5</strong></div>
+            <div style="font-weight:800; color:#fde047; font-size:1rem;">🔐 Κωδικός Χάλκινης Πύλης</div>
+            <div style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">
+              Αποκαλυμμένα ψηφία: <strong>${p.questions.map((q, i) => answered[i] ? q.digitRevealed : '?').join(' - ')}</strong>
             </div>
-            ${answered[qi] ? `<div style="margin-top:8px; color:#86efac; font-weight:700;">✨ Ψηφίο #${qi + 1}: <strong>${q.digitRevealed}</strong> — ${q.digitNote}</div>` : ''}
+            <div class="digit-row" style="pointer-events:${allAnswered ? 'auto' : 'none'}">
+              ${digits.map((d, i) => `
+                <div class="digit-wheel">
+                  <button class="digit-btn" data-up="${i}">▲</button>
+                  <div class="digit-val">${d}</div>
+                  <button class="digit-btn" data-down="${i}">▼</button>
+                </div>`).join('')}
+            </div>
+            <button class="primary-btn" id="david-unlock" ${allAnswered ? '' : 'disabled style="opacity:0.5; cursor:not-allowed;"'}>🔓 Άνοιγμα Πύλης</button>
+            <div class="feedback-msg" id="david-fb"></div>
           </div>
-        `).join('')}
-
-        <div class="padlock-panel" style="opacity:${allAnswered ? 1 : 0.45}; pointer-events:${allAnswered ? 'auto' : 'none'}">
-          <div style="font-weight:800; color:#fde047;">🔐 Πληκτρολογήστε τον 3-ψήφιο κωδικό που αποκαλύφθηκε:</div>
-          <div class="digit-row">
-            ${digits.map((d, i) => `
-              <div class="digit-wheel">
-                <button class="digit-btn" data-up="${i}">▲</button>
-                <div class="digit-val">${d}</div>
-                <button class="digit-btn" data-down="${i}">▼</button>
-              </div>`).join('')}
-          </div>
-          <button class="primary-btn" id="david-unlock">🔓 Άνοιγμα Χάλκινης Πύλης</button>
-          <div class="feedback-msg" id="david-fb"></div>
         </div>
       `);
 
@@ -563,18 +570,18 @@
         <div class="modal-kicker">Δωμάτιο 3 · Καινή Διαθήκη · Κατά Μάρκον 4:35–41</div>
         <h2 class="modal-title">⛵ Η Κατάπαυση της Τρικυμίας</h2>
         <p class="modal-subtitle">
-          Βάλτε τις 4 στιγμές του θαύματος στη <strong>σωστή χρονική σειρά</strong> (από το 1ο έως το 4ο) με τα βελάκια ▲ / ▼, για να γαληνέψει η θάλασσα!
-          ${state.difficulty === 'easy' ? '<br><span style="color:#86efac;">(Βοήθεια Α’–Γ’: Πρώτα μπαίνουν στο πλοίο ⛵ και στο τέλος γαληνεύει η θάλασσα 🌅!)</span>' : ''}
+          Βάλτε τις 4 στιγμές του θαύματος στη <strong>σωστή χρονική σειρά</strong> (1 → 2 → 3 → 4) με τα βελάκια ◄ / ►!
+          ${state.difficulty === 'easy' ? ' <span style="color:#86efac;">(Βοήθεια Α’–Γ’: 1ο μπαίνουν στο πλοίο ⛵, 4ο γαληνεύει η θάλασσα 🌅)</span>' : ''}
         </p>
 
         <div class="order-list">
           ${items.map((item, idx) => `
             <div class="order-card">
               <div class="order-num">${idx + 1}</div>
-              <div style="flex:1; font-size:1rem; font-weight:600;">${item.icon} ${item.text}</div>
+              <div style="flex:1; font-size:0.95rem; font-weight:600; line-height:1.35;">${item.icon} ${item.text}</div>
               <div class="order-controls">
-                <button class="digit-btn" data-moveup="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
-                <button class="digit-btn" data-movedown="${idx}" ${idx === items.length - 1 ? 'disabled' : ''}>▼</button>
+                <button class="digit-btn" data-moveup="${idx}" ${idx === 0 ? 'disabled' : ''} title="Προς τα πίσω (πιο νωρίς)">◄</button>
+                <button class="digit-btn" data-movedown="${idx}" ${idx === items.length - 1 ? 'disabled' : ''} title="Προς τα μπροστά (πιο αργά)">►</button>
               </div>
             </div>
           `).join('')}
@@ -627,39 +634,46 @@
         <div class="modal-kicker">Δωμάτιο 4 · Καινή Διαθήκη · Κατά Λουκάν 10:25–37</div>
         <h2 class="modal-title">💛 Ο Κώδικας του Καλού Σαμαρείτη</h2>
 
-        <div class="quiz-q">
-          <h4>Βήμα 1: ${p.valuesQuestion.q}</h4>
-          <div class="quiz-opts">
-            ${p.valuesQuestion.options.map((opt, oi) => `
-              <button class="quiz-opt ${valuesSolved && oi === p.valuesQuestion.correct ? 'correct' : ''}"
-                      data-val="${oi}" ${valuesSolved ? 'disabled' : ''}>
-                ${opt}
-              </button>`).join('')}
-          </div>
-        </div>
-
-        <div class="padlock-panel" style="opacity:${valuesSolved ? 1 : 0.45}; pointer-events:${valuesSolved ? 'auto' : 'none'}">
-          <div style="font-weight:800; color:#fde047; font-size:1.05rem;">🔐 Βήμα 2: Αποκρυπτογραφήστε τη Λέξη-Κλειδί!</div>
-          <div class="cipher-legend">
-            ${p.cipherLegend.map(c => `<div class="legend-pill">${c.symbol} = ${c.letter}</div>`).join('')}
-          </div>
-
-          <div class="cipher-code-row">
-            ${p.encodedSequence.map((sym, idx) => `
-              <div class="cipher-slot">
-                <div class="sym">${sym}</div>
-                <div class="ltr">${entered[idx] || '_'}</div>
+        <div class="wide-two-col equal-cols">
+          <div class="col-panel">
+            <div class="quiz-q" style="margin-bottom:0;">
+              <h4>Βήμα 1: ${p.valuesQuestion.q}</h4>
+              <div class="quiz-opts">
+                ${p.valuesQuestion.options.map((opt, oi) => `
+                  <button class="quiz-opt ${valuesSolved && oi === p.valuesQuestion.correct ? 'correct' : ''}"
+                          data-val="${oi}" ${valuesSolved ? 'disabled' : ''}>
+                    ${opt}
+                  </button>`).join('')}
               </div>
-            `).join('')}
+            </div>
+
+            <div class="quiz-q" style="margin-bottom:0;">
+              <h4 style="margin-bottom:6px;">🔑 Πίνακας Συμβόλων</h4>
+              <div class="cipher-legend">
+                ${p.cipherLegend.map(c => `<div class="legend-pill">${c.symbol} = ${c.letter}</div>`).join('')}
+              </div>
+            </div>
           </div>
 
-          <div class="letter-bank">
-            ${p.cipherLegend.map(c => `<button class="letter-tile" data-letter="${c.letter}">${c.letter}</button>`).join('')}
-            <button class="secondary-btn" id="cipher-clear">⌫ Σβήσιμο</button>
-          </div>
+          <div class="padlock-panel" style="opacity:${valuesSolved ? 1 : 0.45}; pointer-events:${valuesSolved ? 'auto' : 'none'}">
+            <div style="font-weight:800; color:#fde047; font-size:1.02rem;">🔐 Βήμα 2: Αποκρυπτογραφήστε τη Λέξη-Κλειδί!</div>
+            <div class="cipher-code-row">
+              ${p.encodedSequence.map((sym, idx) => `
+                <div class="cipher-slot">
+                  <div class="sym">${sym}</div>
+                  <div class="ltr">${entered[idx] || '_'}</div>
+                </div>
+              `).join('')}
+            </div>
 
-          <button class="primary-btn" id="samaritan-unlock">🔓 Ξεκλείδωμα Πύλης Ιεριχούς</button>
-          <div class="feedback-msg err">${feedback}</div>
+            <div class="letter-bank">
+              ${p.cipherLegend.map(c => `<button class="letter-tile" data-letter="${c.letter}">${c.letter}</button>`).join('')}
+              <button class="secondary-btn" id="cipher-clear" style="padding:8px 14px;">⌫ Σβήσιμο</button>
+            </div>
+
+            <button class="primary-btn" id="samaritan-unlock">🔓 Ξεκλείδωμα Πύλης Ιεριχούς</button>
+            <div class="feedback-msg err">${feedback}</div>
+          </div>
         </div>
       `);
 
@@ -717,40 +731,41 @@
       openModal(`
         <div class="modal-kicker">Τελικός Σταθμός · Καινή Διαθήκη · Κατά Ματθαίον 28 & Ιωάννην 20</div>
         <h2 class="modal-title">✨ Ο Βωμός των 4 Σφραγίδων στον Κήπο της Ανάστασης</h2>
-        <p class="modal-subtitle">
-          Διαλέξτε μία από τις 4 Σφραγίδες που συλλέξατε και κάντε κλικ στη σωστή της θέση, από την <strong>Παλαιά</strong> προς την <strong>Καινή Διαθήκη</strong>!
-        </p>
 
-        <div class="seal-picker">
-          ${seals.map(s => {
-            const isUsed = placed.includes(s.id);
-            return `
-              <button class="seal-pick-btn ${selectedSealId === s.id ? 'selected' : ''}"
-                      data-seal="${s.id}" ${isUsed ? 'disabled' : ''}>
-                ${s.icon} ${s.name} ${state.difficulty === 'easy' ? `(${s.storyShort})` : ''}
-              </button>`;
-          }).join('')}
-        </div>
+        <div class="wide-two-col altar-cols">
+          <div class="col-panel">
+            <div style="font-size:0.9rem; color:#cbd5e1; line-height:1.4;">
+              1. Διαλέξτε μία από τις 4 Σφραγίδες.<br>2. Πατήστε τη σωστή θέση δεξιά (Παλαιά → Καινή Διαθήκη).
+            </div>
+            <div class="seal-picker">
+              ${seals.map(s => {
+                const isUsed = placed.includes(s.id);
+                return `
+                  <button class="seal-pick-btn ${selectedSealId === s.id ? 'selected' : ''}"
+                          data-seal="${s.id}" ${isUsed ? 'disabled' : ''}>
+                    ${s.icon} ${s.name} ${state.difficulty === 'easy' ? `(${s.storyShort})` : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+            <button class="primary-btn" id="altar-finish" style="width:100%; ${allPlaced ? '' : 'opacity:0.5; cursor:not-allowed;'}" ${allPlaced ? '' : 'disabled'}>
+              ☀️ Ολοκλήρωση Αποστολής!
+            </button>
+            <div class="feedback-msg err">${feedback}</div>
+          </div>
 
-        <div class="altar-slots">
-          ${p.slots.map((sl, idx) => {
-            const sealObj = seals.find(x => x.id === placed[idx]);
-            return `
-              <div class="altar-slot ${sealObj ? 'filled' : ''}" data-slot="${idx}">
-                <div style="font-size:0.78rem; color:#fde047; font-weight:800;">${sl.eraLabel}</div>
-                <div style="font-size:0.98rem; font-weight:700; margin:4px 0;">${sl.prompt}</div>
-                <div style="margin-top:8px; font-size:1.1rem; font-weight:800; color:${sealObj ? '#86efac' : '#94a3b8'};">
-                  ${sealObj ? `${sealObj.icon} Σφραγίδα: ${sealObj.name}` : '⬇ Κλικ για τοποθέτηση σφραγίδας'}
-                </div>
-              </div>`;
-          }).join('')}
-        </div>
-
-        <div style="text-align:center;">
-          <button class="primary-btn" id="altar-finish" ${allPlaced ? '' : 'disabled style="opacity:0.5; cursor:not-allowed;"'}>
-            ☀️ Ολοκλήρωση της Μεγάλης Αποστολής!
-          </button>
-          <div class="feedback-msg err">${feedback}</div>
+          <div class="altar-slots">
+            ${p.slots.map((sl, idx) => {
+              const sealObj = seals.find(x => x.id === placed[idx]);
+              return `
+                <button type="button" class="altar-slot ${sealObj ? 'filled' : ''}" data-slot="${idx}" style="text-align:left; color:#f8fafc;">
+                  <div style="font-size:0.78rem; color:#fde047; font-weight:800;">${sl.eraLabel}</div>
+                  <div style="font-size:0.95rem; font-weight:700; margin:4px 0;">${sl.prompt}</div>
+                  <div style="margin-top:6px; font-size:1.02rem; font-weight:800; color:${sealObj ? '#86efac' : '#94a3b8'};">
+                    ${sealObj ? `${sealObj.icon} Σφραγίδα: ${sealObj.name}` : '⬇ Κλικ για τοποθέτηση'}
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
         </div>
       `);
 
@@ -815,21 +830,24 @@
     openModal(`
       <div class="modal-kicker">🏆 ΜΕΓΑΛΗ ΝΙΚΗ ΤΗΣ ΤΑΞΗΣ! 🏆</div>
       <h2 class="modal-title">☀️ Ο Αρχαίος Χάρτης της Γραφής Ολοκληρώθηκε!</h2>
-      <div class="story-box">
-        Μπράβο σε όλα τα παιδιά! Με συνεργασία, παρατηρητικότητα και γνώση ενώσατε την <strong>Παλαιά</strong> με την <strong>Καινή Διαθήκη</strong> στον Φωτεινό Κήπο της Ανάστασης σε <strong>${m} λ. ${s} δ.</strong>!
-      </div>
+      <div class="wide-two-col equal-cols">
+        <div class="col-panel">
+          <div class="story-box" style="margin-bottom:10px;">
+            Μπράβο σε όλα τα παιδιά! Με συνεργασία, παρατηρητικότητα και γνώση ενώσατε την <strong>Παλαιά</strong> με την <strong>Καινή Διαθήκη</strong> στον Φωτεινό Κήπο της Ανάστασης σε <strong>${m} λ. ${s} δ.</strong>!
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="secondary-btn" id="vic-explore">🌿 Εξερεύνηση στον Κήπο</button>
+            <button class="primary-btn" id="vic-restart">🔄 Νέο Παιχνίδι</button>
+          </div>
+        </div>
 
-      <div class="victory-list">
-        <div class="victory-row"><span>🌈 <strong>1. Ελπίδα</strong> — Η Κιβωτός του Νώε</span><span style="color:#fde68a;">Παλαιά · Γένεση 6–9</span></div>
-        <div class="victory-row"><span>⭐ <strong>2. Θάρρος</strong> — Ο Μικρός Δαβίδ</span><span style="color:#fde68a;">Παλαιά · Α’ Βασιλειών 17</span></div>
-        <div class="victory-row"><span>⚓ <strong>3. Πίστη</strong> — Τρικυμία στη Γαλιλαία</span><span style="color:#fde68a;">Καινή · Μάρκος 4:35–41</span></div>
-        <div class="victory-row"><span>💛 <strong>4. Αγάπη</strong> — Ο Καλός Σαμαρείτης</span><span style="color:#fde68a;">Καινή · Λουκάς 10:25–37</span></div>
-        <div class="victory-row"><span>☀️ <strong>5. Φως & Ζωή</strong> — Κήπος της Ανάστασης</span><span style="color:#fde68a;">Καινή · Ιωάννης 20</span></div>
-      </div>
-
-      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
-        <button class="secondary-btn" id="vic-explore">🌿 Εξερεύνηση στον Φωτεινό Κήπο</button>
-        <button class="primary-btn" id="vic-restart">🔄 Νέο Παιχνίδι</button>
+        <div class="victory-list">
+          <div class="victory-row"><span>🌈 <strong>1. Ελπίδα</strong> — Η Κιβωτός του Νώε</span><span style="color:#fde68a;">Παλαιά · Γένεση 6–9</span></div>
+          <div class="victory-row"><span>⭐ <strong>2. Θάρρος</strong> — Ο Μικρός Δαβίδ</span><span style="color:#fde68a;">Παλαιά · Α’ Βασιλειών 17</span></div>
+          <div class="victory-row"><span>⚓ <strong>3. Πίστη</strong> — Τρικυμία στη Γαλιλαία</span><span style="color:#fde68a;">Καινή · Μάρκος 4:35–41</span></div>
+          <div class="victory-row"><span>💛 <strong>4. Αγάπη</strong> — Ο Καλός Σαμαρείτης</span><span style="color:#fde68a;">Καινή · Λουκάς 10:25–37</span></div>
+          <div class="victory-row"><span>☀️ <strong>5. Φως & Ζωή</strong> — Κήπος Ανάστασης</span><span style="color:#fde68a;">Καινή · Ιωάννης 20</span></div>
+        </div>
       </div>
     `);
     document.getElementById('vic-explore').onclick = closeModal;
