@@ -71,43 +71,41 @@
     <div id="room-stepper" title="Γρήγορη μετάβαση σε ξεκλειδωμένα δωμάτια"></div>
   </div>
 
-  <!-- Welcome / Setup Overlay (16:9 2 Στήλες) -->
+  <!-- Welcome / Setup Overlay -->
   <div id="start-overlay" class="overlay">
     <div class="modal-card">
       <div class="modal-kicker">3D Συνεργατικό Escape Τάξης · Δημοτικό</div>
-      <div class="wide-two-col equal-cols">
-        <div class="col-panel">
-          <h1 class="modal-title" style="padding-right:0;">🧭 Το Ταξίδι της Γραφής</h1>
-          <p class="modal-subtitle" style="margin-bottom:8px;">
-            Ο Αρχαίος Χάρτης της Αγίας Γραφής έχει χάσει τις <strong>4 χρυσές του σφραγίδες</strong>!
-            Περπατήστε μέσα σε <strong>5 ζωντανά 3D θεματικά δωμάτια</strong> — με δική τους μουσική & ήχους ατμόσφαιρας —
-            από την <strong>Κιβωτό του Νώε</strong> και τον <strong>Δαβίδ</strong> μέχρι τη <strong>Γαλιλαία</strong>, τον <strong>Καλό Σαμαρείτη</strong>
-            και τον <strong>Φωτεινό Κήπο της Ανάστασης</strong>!
-          </p>
-          <div>
-            <button class="primary-btn" id="start-game-btn" style="font-size:1.18rem; padding:13px 30px; width:100%;">
-              🚀 Ξεκινάμε το 3D Ταξίδι!
-            </button>
+      <h1 class="modal-title">🧭 Το Ταξίδι της Γραφής</h1>
+      <p class="modal-subtitle">
+        Ο Αρχαίος Χάρτης της Αγίας Γραφής έχει χάσει τις <strong>4 χρυσές του σφραγίδες</strong>!
+        Περπατήστε μέσα σε <strong>5 ζωντανά 3D θεματικά δωμάτια</strong> — με δική τους μουσική & ήχους ατμόσφαιρας —
+        από την <strong>Κιβωτό του Νώε</strong> και τον <strong>Δαβίδ</strong> μέχρι τη <strong>Γαλιλαία</strong>, τον <strong>Καλό Σαμαρείτη</strong>
+        και τον <strong>Φωτεινό Κήπο της Ανάστασης</strong>!
+      </p>
+
+      <div class="setup-grid">
+        <div class="setup-box">
+          <h4>🎓 Επίπεδο Τάξης</h4>
+          <div class="opt-row">
+            <button class="opt-chip" data-diff="easy">Α’–Γ’ Δημοτικού<br><small>(Με έξτρα βοήθειες)</small></button>
+            <button class="opt-chip selected" data-diff="normal">Δ’–ΣΤ’ Δημοτικού<br><small>(Κανονικό)</small></button>
           </div>
         </div>
-        <div class="col-panel">
-          <div class="setup-box">
-            <h4>🎓 Επίπεδο Τάξης</h4>
-            <div class="opt-row">
-              <button class="opt-chip" data-diff="easy">Α’–Γ’ Δημοτικού<br><small>(Με έξτρα βοήθειες)</small></button>
-              <button class="opt-chip selected" data-diff="normal">Δ’–ΣΤ’ Δημοτικού<br><small>(Κανονικό)</small></button>
-            </div>
-          </div>
-          <div class="setup-box">
-            <h4>⏱️ Διάρκεια Χρονομέτρου</h4>
-            <div class="opt-row">
-              <button class="opt-chip" data-time="20">20 λεπτά</button>
-              <button class="opt-chip selected" data-time="25">25 λεπτά</button>
-              <button class="opt-chip" data-time="30">30 λεπτά</button>
-              <button class="opt-chip" data-time="0">Χωρίς</button>
-            </div>
+        <div class="setup-box">
+          <h4>⏱️ Διάρκεια Χρονομέτρου</h4>
+          <div class="opt-row">
+            <button class="opt-chip" data-time="20">20 λεπτά</button>
+            <button class="opt-chip selected" data-time="25">25 λεπτά</button>
+            <button class="opt-chip" data-time="30">30 λεπτά</button>
+            <button class="opt-chip" data-time="0">Χωρίς</button>
           </div>
         </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="primary-btn" id="start-game-btn" style="font-size:1.22rem; padding:15px 34px;">
+          🚀 Ξεκινάμε το 3D Ταξίδι!
+        </button>
       </div>
     </div>
   </div>
